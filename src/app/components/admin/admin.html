@@ -1,0 +1,142 @@
+﻿<div class="admin-layout d-flex flex-column flex-md-row">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="admin-main flex-grow-1">
+    <div class="admin-container">
+
+      <header class="admin-header mb-4">
+        <h2 class="fw-bold">Panel de administración</h2>
+        <p class="text-muted mb-0">
+          Gestiona los usuarios y modera la comunidad SONORA.
+        </p>
+      </header>
+
+      @if (mensajeError) {
+        <div class="alert alert-danger">{{ mensajeError }}</div>
+      }
+
+      @if (mensajeExito) {
+        <div class="alert alert-success">{{ mensajeExito }}</div>
+      }
+
+      @if (cargando) {
+        <p class="text-muted">Cargando información...</p>
+      } @else {
+
+        <div class="row g-3 mb-4">
+
+          <div class="col-md-4">
+            <div class="admin-card p-4 h-100">
+              <span class="text-muted">Usuarios registrados</span>
+              <h2 class="fw-bold mt-2 mb-0">{{ usuarios.length }}</h2>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="admin-card p-4 h-100">
+              <span class="text-muted">Publicaciones</span>
+              <h2 class="fw-bold mt-2 mb-0">{{ totalPublicaciones }}</h2>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="admin-card p-4 h-100">
+              <span class="text-muted">Publicaciones baneadas</span>
+              <h2 class="fw-bold text-danger mt-2 mb-0">{{ totalBaneadas }}</h2>
+            </div>
+          </div>
+
+        </div>
+
+        <section class="admin-card p-4 mb-4">
+
+          <h5 class="fw-bold mb-3">Gestión de usuarios</h5>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+
+              <thead>
+                <tr>
+                  <th>Nickname</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (usuario of usuarios; track usuario.id) {
+                  <tr>
+                    <td>
+                      {{ usuario.nickname }}
+                      @if (esUsuarioActual(usuario)) {
+                        <small class="text-muted">(Tú)</small>
+                      }
+                    </td>
+
+                    <td>
+                      <span
+                        class="badge"
+                        [class.text-bg-primary]="usuario.rol === 'ADMIN'"
+                        [class.text-bg-secondary]="usuario.rol === 'USUARIO'"
+                      >
+                        {{ usuario.rol }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="d-flex flex-wrap gap-2">
+
+                        @if (usuario.rol === 'USUARIO') {
+                          <button
+                            class="btn btn-outline-primary btn-sm"
+                            [disabled]="procesando"
+                            (click)="convertirModerador(usuario)"
+                          >
+                            Convertir a moderador
+                          </button>
+                        }
+
+                        @if (!esUsuarioActual(usuario)) {
+                          <button
+                            class="btn btn-outline-danger btn-sm"
+                            [disabled]="procesando"
+                            (click)="eliminarUsuario(usuario)"
+                          >
+                            Eliminar
+                          </button>
+                        }
+
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="text-muted">
+                      No hay usuarios registrados.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+
+            </table>
+          </div>
+
+        </section>
+
+        <section class="admin-card p-4">
+          <h5 class="fw-bold">Moderación de contenido</h5>
+          <p class="text-muted">
+            Explora las publicaciones para moderar el contenido y los comentarios del foro.
+          </p>
+          <a routerLink="/publicaciones" class="btn btn-primary">
+            Explorar publicaciones del foro
+          </a>
+        </section>
+
+      }
+
+    </div>
+  </main>
+
+</div>

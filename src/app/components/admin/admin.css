@@ -1,0 +1,37 @@
+﻿.admin-layout {
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.admin-main {
+  min-width: 0;
+  padding: 32px;
+}
+
+.admin-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.admin-header {
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 20px;
+}
+
+.admin-header h2,
+.admin-card h2,
+.admin-card h5 {
+  color: #174d8c;
+}
+
+.admin-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .admin-main {
+    padding: 20px;
+  }
+}

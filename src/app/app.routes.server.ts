@@ -1,6 +1,10 @@
-import { RenderMode, ServerRoute } from '@angular/ssr';
+﻿import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
+  {
+    path: 'admin',
+    renderMode: RenderMode.Client
+  },
   {
     path: 'publicaciones',
     renderMode: RenderMode.Client
@@ -22,3 +26,4 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   }
 ];
+

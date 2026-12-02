@@ -95,9 +95,7 @@ export class Publicaciones implements OnInit {
   filtrarPorCategoria(categoriaId: number): void {
     this.categoriaSeleccionada = categoriaId;
 
-    const publicacionesVisibles = this.publicaciones.filter(
-      publicacion => !publicacion.baneado
-    );
+    const publicacionesVisibles = this.publicaciones;
 
     this.publicacionesFiltradas = categoriaId === 0
       ? publicacionesVisibles

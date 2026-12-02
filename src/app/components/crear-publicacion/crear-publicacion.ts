@@ -79,7 +79,7 @@ export class CrearPublicacion implements OnInit {
 
     this.publicacionService.buscarPorId(id).subscribe({
       next: (publicacion) => {
-        if (!publicacion || publicacion.usuarioId !== usuario.id) {
+        if (!publicacion || publicacion.baneado || publicacion.usuarioId !== usuario.id) {
           this.mensajeError =
             'No tienes permiso para editar esta publicación.';
           return;
@@ -140,7 +140,7 @@ export class CrearPublicacion implements OnInit {
 
       this.publicacionService.buscarPorId(this.publicacionId).subscribe({
         next: (publicacion) => {
-          if (!publicacion || publicacion.usuarioId !== usuario.id) {
+          if (!publicacion || publicacion.baneado || publicacion.usuarioId !== usuario.id) {
             this.mensajeError = 'No tienes permiso para editar esta publicación.';
             return;
           }

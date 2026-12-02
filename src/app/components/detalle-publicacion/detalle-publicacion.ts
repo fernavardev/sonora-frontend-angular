@@ -8,6 +8,7 @@ import { Comentario } from '../../models/comentario';
 import { ComentarioService } from '../../services/comentario';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth';
+import { AdminService } from '../../services/admin';
 import { Usuario } from '../../models/usuario';
 import { Sidebar } from '../sidebar/sidebar';
 
@@ -25,9 +26,11 @@ export class DetallePublicacion implements OnInit {
   private comentarioService = inject(ComentarioService);
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private adminService = inject(AdminService);
   private cdr = inject(ChangeDetectorRef);
 
   publicacion: Publicacion | null = null;
+  procesandoBaneo = false;
   nicknameAutor = '';
   mensajeError = '';
   comentarios: Comentario[] = [];
@@ -58,14 +61,16 @@ export class DetallePublicacion implements OnInit {
 
     this.publicacionService.buscarPorId(id).subscribe({
       next: (publicacion) => {
-        if (!publicacion || publicacion.baneado) {
+        if (!publicacion) {
           this.mensajeError = 'Publicación no encontrada.';
           this.cdr.markForCheck();
           return;
         }
 
         this.publicacion = publicacion;
-        this.cargarComentarios(publicacion.id);
+        if (!publicacion.baneado) {
+          this.cargarComentarios(publicacion.id);
+        }
 
         this.cdr.markForCheck();
 
@@ -110,7 +115,66 @@ export class DetallePublicacion implements OnInit {
     });
   }
 
+  desbanearPublicacion(): void {
+    const publicacion = this.publicacion;
+
+    if (!this.esAdmin() || !publicacion || !publicacion.baneado || this.procesandoBaneo) {
+      return;
+    }
+
+    if (!confirm('¿Estás seguro de desbanear esta publicación?')) {
+      return;
+    }
+
+    this.procesandoBaneo = true;
+    this.mensajeError = '';
+
+    this.adminService.desbanearPublicacion(publicacion.id).subscribe({
+      next: () => {
+        window.location.reload();
+      },
+      error: () => {
+        this.mensajeError = 'No se pudo desbanear la publicación.';
+        this.procesandoBaneo = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  banearPublicacion(): void {
+    const publicacion = this.publicacion;
+
+    if (!this.esAdmin() || !publicacion ||
+        publicacion.baneado || this.procesandoBaneo) {
+      return;
+    }
+
+    if (!confirm('¿Estás seguro de que deseas banear esta publicación?')) {
+      return;
+    }
+
+    this.procesandoBaneo = true;
+    this.mensajeError = '';
+
+    this.adminService.banearPublicacion(publicacion.id).subscribe({
+      next: () => {
+        this.publicacion = { ...publicacion, baneado: true };
+        this.comentarios = [];
+        this.cancelarEdicionComentario();
+        this.procesandoBaneo = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.mensajeError = 'No fue posible banear la publicación.';
+        this.procesandoBaneo = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   crearComentario(): void {
+    if (this.publicacion?.baneado) return;
+
     if (this.comentarioForm.invalid) {
       this.comentarioForm.markAllAsTouched();
       return;
@@ -157,7 +221,7 @@ export class DetallePublicacion implements OnInit {
       });
   }
 
-  puedeAdministrarComentario(comentario: Comentario): boolean {
+  puedeEliminarComentario(comentario: Comentario): boolean {
     if (!this.usuarioActual) {
       return false;
     }
@@ -170,8 +234,17 @@ export class DetallePublicacion implements OnInit {
     return esAutor || esAdministrador;
   }
 
+  esAdmin(): boolean {
+    return this.usuarioActual?.rol === 'ADMIN';
+  }
+
+  puedeEditarComentario(comentario: Comentario): boolean {
+    return !!this.usuarioActual &&
+      comentario.nicknameAutor === this.usuarioActual.nickname;
+  }
+
   iniciarEdicionComentario(comentario: Comentario): void {
-    if (!this.puedeAdministrarComentario(comentario)) {
+    if (!this.puedeEditarComentario(comentario)) {
       return;
     }
 
@@ -193,7 +266,7 @@ export class DetallePublicacion implements OnInit {
       c => c.id === this.comentarioEnEdicionId
     );
 
-    if (!comentario || !this.puedeAdministrarComentario(comentario)) {
+    if (!comentario || !this.puedeEditarComentario(comentario)) {
       this.mensajeErrorEditarComentario =
         'No tienes permiso para editar este comentario.';
       return;
@@ -233,7 +306,7 @@ export class DetallePublicacion implements OnInit {
   }
 
   eliminarComentario(comentario: Comentario): void {
-    if (!this.puedeAdministrarComentario(comentario)) {
+    if (!this.puedeEliminarComentario(comentario)) {
       return;
     }
 
@@ -245,7 +318,11 @@ export class DetallePublicacion implements OnInit {
       return;
     }
 
-    this.comentarioService.eliminar(comentario.id).subscribe({
+    const operacion = this.esAdmin()
+      ? this.adminService.eliminarComentario(comentario.id)
+      : this.comentarioService.eliminar(comentario.id);
+
+    operacion.subscribe({
       next: () => {
         if (this.publicacion) {
           this.cargarComentarios(this.publicacion.id);

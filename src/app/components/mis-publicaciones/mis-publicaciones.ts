@@ -38,8 +38,7 @@ export class MisPublicaciones implements OnInit {
       next: (publicaciones) => {
         this.publicaciones = publicaciones.filter(
           publicacion =>
-            publicacion.usuarioId === usuario.id &&
-            !publicacion.baneado
+            publicacion.usuarioId === usuario.id
         );
 
         this.mensajeError = '';

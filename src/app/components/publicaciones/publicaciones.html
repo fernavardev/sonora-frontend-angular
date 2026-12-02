@@ -67,9 +67,15 @@
             </span>
           </div>
 
-          <p class="publicacion-contenido">
-            {{ publicacion.contenido }}
-          </p>
+          @if (publicacion.baneado) {
+            <div class="alert alert-danger mb-0" role="alert">
+              Esta publicación ha sido baneada por infringir las normas del foro SONORA.
+            </div>
+          } @else {
+            <p class="publicacion-contenido">
+              {{ publicacion.contenido }}
+            </p>
+          }
 
         </article>
 

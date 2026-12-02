@@ -50,18 +50,33 @@
 
               </div>
 
-              <p class="publicacion-contenido">
-                {{ publicacion.contenido }}
-              </p>
+              @if (publicacion.baneado) {
+                <div class="alert alert-danger mb-0" role="alert">
+                  Esta publicación ha sido baneada por infringir las normas del foro SONORA.
+                </div>
+              } @else {
+                <p class="publicacion-contenido">
+                  {{ publicacion.contenido }}
+                </p>
+              }
 
               <div class="publicacion-acciones d-flex gap-2 flex-wrap mt-3">
 
-                <a
-                  class="btn btn-outline-primary btn-sm"
-                  [routerLink]="['/editar-publicacion', publicacion.id]"
-                >
-                  Editar
-                </a>
+                @if (publicacion.baneado) {
+                  <a
+                    class="btn btn-outline-secondary btn-sm"
+                    [routerLink]="['/publicaciones', publicacion.id]"
+                  >
+                    Ver publicación
+                  </a>
+                } @else {
+                  <a
+                    class="btn btn-outline-primary btn-sm"
+                    [routerLink]="['/editar-publicacion', publicacion.id]"
+                  >
+                    Editar
+                  </a>
+                }
 
                 <button
                   type="button"

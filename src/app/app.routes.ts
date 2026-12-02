@@ -1,3 +1,4 @@
+﻿import { Admin } from './components/admin/admin';
 import { Routes } from '@angular/router';
 
 import { Login } from './components/login/login';
@@ -12,6 +13,12 @@ import { MisPublicaciones } from './components/mis-publicaciones/mis-publicacion
 import { Categorias } from './components/categorias/categorias';
 
 export const routes: Routes = [
+  {
+    path: 'admin',
+    component: Admin,
+    canActivate: [authGuard],
+    data: { rol: 'ADMIN' }
+  },
   {
     path: 'login',
     component: Login
@@ -65,3 +72,4 @@ export const routes: Routes = [
     pathMatch: 'full'
   }
 ];
+

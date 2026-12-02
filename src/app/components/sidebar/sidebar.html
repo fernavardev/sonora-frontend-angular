@@ -52,6 +52,18 @@
       👤 Mi perfil
     </a>
 
+    @if (esAdmin()) {
+      <hr class="my-2">
+
+      <a
+        routerLink="/admin"
+        routerLinkActive="active"
+        class="nav-link rounded"
+      >
+        🛡️ Administración
+      </a>
+    }
+
   </nav>
 
   <div class="mt-auto pt-4 border-top">
